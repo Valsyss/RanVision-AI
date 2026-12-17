@@ -234,11 +234,11 @@ Seluruh dokumentasi proyek disusun secara lengkap dan modular agar mudah dipelaj
 
 ### Tim Pengembang
 
-| No. | Nama |
-| --- | --- |
-| 1 | Naufal Azka Putra A |
-| 2 | Muhammad Arif Rahman |
-| 3 | Rangga Saputra |
+| No. | Nama | GitHub |
+| --- | --- | --- |
+| 1 | Naufal Azka Putra A | [@Valsyss](https://github.com/Valsyss) |
+| 2 | Muhammad Arif Rahman | [@arfrhmn21](https://github.com/arfrhmn21) |
+| 3 | Rangga Saputra | |
 
 - **Nama Proyek:** RanVision AI — *Sistem Klasifikasi Jenis Sampah Menggunakan Metode Deep Learning Berbasis Computer Vision*
 - **Bidang:** Kecerdasan Buatan (KCB) / *Deep Learning* / *Computer Vision*
