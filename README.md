@@ -232,6 +232,14 @@ Seluruh dokumentasi proyek disusun secara lengkap dan modular agar mudah dipelaj
 
 ## 10. Tim Pengembang & Konteks Akademik
 
+### Tim Pengembang
+
+| No. | Nama |
+| --- | --- |
+| 1 | Naufal Azka Putra A |
+| 2 | Muhammad Arif Rahman |
+| 3 | Rangga Saputra |
+
 - **Nama Proyek:** RanVision AI — *Sistem Klasifikasi Jenis Sampah Menggunakan Metode Deep Learning Berbasis Computer Vision*
 - **Bidang:** Kecerdasan Buatan (KCB) / *Deep Learning* / *Computer Vision*
 - **Status Proyek:** Model terlatih (MobileNetV2 85,5%) dan website Flask berjalan; tahap perbaikan model dan fitur lanjutan
