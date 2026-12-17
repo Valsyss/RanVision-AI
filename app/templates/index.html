@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RanVision AI — Klasifikasi Sampah Cerdas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+
+    <!-- Tombol buka menu (hanya muncul di HP) -->
+    <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Buka menu" onclick="toggleSidebar()">
+        <span class="material-symbols-outlined">menu</span>
+    </button>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeMobileSidebar()"></div>
+
+    <div class="app-container">
+
+        <!-- ================= SIDEBAR ================= -->
+        <aside class="sidebar" id="sidebar" aria-label="Navigasi Utama">
+            <div class="sidebar-top">
+                <div class="sidebar-header">
+                    <div class="logo-container">
+                        <div class="logo-icon">
+                            <span class="material-symbols-outlined icon-fill" style="font-size:20px" aria-hidden="true">eco</span>
+                        </div>
+                        <div class="sidebar-label brand">
+                            <span class="brand-title">RanVision AI</span>
+                            <span class="brand-subtitle">Klasifikasi Sampah</span>
+                        </div>
+                    </div>
+                    <button class="toggle-btn" id="sidebar-toggle-btn" type="button" aria-label="Ciutkan sidebar" aria-expanded="true" onclick="toggleSidebar()">
+                        <span class="material-symbols-outlined" id="sidebar-toggle-icon" aria-hidden="true">dock_to_right</span>
+                    </button>
+                </div>
+
+                <nav class="sidebar-nav" aria-label="Menu Aplikasi">
+                    <span class="sidebar-label nav-label">Menu</span>
+                    <a href="#klasifikasi" class="nav-item active" data-target="klasifikasi" aria-current="page" onclick="switchView('klasifikasi', this); return false;">
+                        <span class="material-symbols-outlined icon-fill" aria-hidden="true">center_focus_strong</span>
+                        <span class="sidebar-label">Klasifikasi Sampah</span>
+                    </a>
+                    <a href="#performa" class="nav-item" data-target="performa" onclick="switchView('performa', this); return false;">
+                        <span class="material-symbols-outlined" aria-hidden="true">analytics</span>
+                        <span class="sidebar-label">Performa Model</span>
+                    </a>
+                    <a href="#panduan" class="nav-item" data-target="panduan" onclick="switchView('panduan', this); return false;">
+                        <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
+                        <span class="sidebar-label">Panduan Pemilahan</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-section status-card">
+                <div class="status-row">
+                    <span class="status-title"><span class="status-dot" role="status" aria-label="Model aktif"></span> Status Model</span>
+                    <span class="mono text-primary">Siap</span>
+                </div>
+                <dl class="status-details">
+                    <div><dt>Model:</dt><dd class="mono">MobileNetV2</dd></div>
+                    <div><dt>Akurasi:</dt><dd class="mono text-primary">85.5%</dd></div>
+                    <div><dt>Input:</dt><dd class="mono">224x224 px</dd></div>
+                </dl>
+            </div>
+        </aside>
+
+        <!-- ================= MAIN ================= -->
+        <main class="main-content" id="main-content">
+
+            <!-- ============ VIEW 1: KLASIFIKASI ============ -->
+            <section id="view-klasifikasi" class="view-section active-view">
+                <header class="page-header">
+                    <div class="page-header-row">
+                        <h1 class="page-title">Klasifikasi Jenis Sampah Otomatis</h1>
+                        <span class="pill-badge"><span class="material-symbols-outlined" aria-hidden="true">memory</span> Sistem Klasifikasi Sampah Cerdas</span>
+                    </div>
+                    <p class="page-subtitle">Unggah foto sampah atau gunakan kamera untuk mendeteksi jenis sampah dan cara pengelolaannya menggunakan Deep Learning.</p>
+                </header>
+
+                <div class="grid-2-col">
+                    <!-- Panel input -->
+                    <article class="card">
+                        <header class="card-header">
+                            <div>
+                                <h2 class="card-title">Panel Input Gambar</h2>
+                                <p class="card-desc"><span class="desc-fine">Pilih atau seret gambar sampah untuk mulai deteksi</span><span class="desc-touch">Pilih atau ambil gambar sampah untuk mulai deteksi</span></p>
+                            </div>
+                            <span class="tag-mono">JPG / PNG</span>
+                        </header>
+
+                        <div class="input-panel">
+                            <div class="dropzone" id="dropzone-area" role="region" aria-label="Area seret dan lepas gambar">
+                                <span class="dropzone-icon"><span class="material-symbols-outlined" aria-hidden="true">add_a_photo</span></span>
+                                <span class="dropzone-text">
+                                    <span class="dropzone-title">Seret &amp; lepas foto sampah ke area ini</span>
+                                    <span class="dropzone-hint">Resolusi optimal 224x224 px hingga 10 MB</span>
+                                </span>
+                            </div>
+
+                            <!-- Input file tersembunyi -->
+                            <input id="gallery-input" type="file" accept="image/jpeg,image/png" class="sr-only">
+                            <input id="camera-input" type="file" accept="image/*" capture="environment" class="sr-only">
+
+                            <!-- Tombol Mulai Deteksi + menu pilihan -->
+                            <div class="detect-wrap" id="detect-wrap">
+                                <button class="btn btn-primary w-full" id="detect-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="detect-menu">
+                                    <span class="material-symbols-outlined" aria-hidden="true">center_focus_strong</span>
+                                    Mulai Deteksi
+                                    <span class="material-symbols-outlined detect-chevron" aria-hidden="true">expand_more</span>
+                                </button>
+                                <div class="detect-menu" id="detect-menu" role="menu" hidden>
+                                    <button type="button" class="detect-option" role="menuitem" id="opt-camera">
+                                        <span class="detect-option-icon"><span class="material-symbols-outlined" aria-hidden="true">photo_camera</span></span>
+                                        <span>
+                                            <span class="detect-option-title">Ambil Gambar</span>
+                                            <span class="detect-option-desc">Gunakan kamera perangkat</span>
+                                        </span>
+                                    </button>
+                                    <button type="button" class="detect-option" role="menuitem" id="opt-gallery">
+                                        <span class="detect-option-icon"><span class="material-symbols-outlined" aria-hidden="true">photo_library</span></span>
+                                        <span>
+                                            <span class="detect-option-title">Pilih dari Galeri</span>
+                                            <span class="detect-option-desc">JPG atau PNG dari perangkat</span>
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="samples">
+                            <span class="samples-title">Coba Contoh Gambar:</span>
+                            <div class="sample-grid">
+                                <button type="button" class="sample-item active-sample" data-sample="plastic">
+                                    <img src="/static/images/botol-plastik.jpg" alt="Contoh foto botol plastik">
+                                    <span>Botol Plastik</span>
+                                </button>
+                                <button type="button" class="sample-item" data-sample="cardboard">
+                                    <img src="/static/images/kardus.jpg" alt="Contoh foto kardus bekas">
+                                    <span>Kardus</span>
+                                </button>
+                                <button type="button" class="sample-item" data-sample="organic">
+                                    <img src="/static/images/sisa-makanan.jpg" alt="Contoh foto sisa makanan organik">
+                                    <span>Sisa Makanan</span>
+                                </button>
+                                <button type="button" class="sample-item" data-sample="metal">
+                                    <img src="/static/images/kaleng.jpg" alt="Contoh foto kaleng bekas">
+                                    <span>Kaleng</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Hasil prediksi -->
+                    <article class="card" id="result-card">
+                        <header class="card-header">
+                            <div>
+                                <h2 class="card-title">Hasil Prediksi Model</h2>
+                                <p class="card-desc">Pratinjau foto teranalisis dan skor kepercayaan</p>
+                            </div>
+                            <span class="tag-mono" id="inference-time">42 ms</span>
+                        </header>
+
+                        <div class="preview-box">
+                            <img id="preview-image" src="/static/images/botol-plastik.jpg" alt="Foto sampah yang sedang dianalisis">
+                        </div>
+
+                        <div class="result-row">
+                            <span class="badge badge-success" role="status">
+                                <span class="material-symbols-outlined icon-fill" aria-hidden="true">verified</span>
+                                <span id="predicted-category-text">Plastik (Anorganik)</span>
+                            </span>
+                            <span class="badge badge-numeric mono" id="confidence-text" role="status">96.4% Confidence</span>
+                        </div>
+
+                        <div class="prob-section">
+                            <h3 class="section-title">Distribusi Probabilitas</h3>
+                            <div id="probability-bars" class="prob-list">
+                                <div class="prob-item primary">
+                                    <div class="prob-label"><span>Plastik</span><span class="mono">96.4%</span></div>
+                                    <div class="progress-bar"><div class="progress-fill" style="width:96.4%"></div></div>
+                                </div>
+                                <div class="prob-item">
+                                    <div class="prob-label"><span>Kaca</span><span class="mono">1.4%</span></div>
+                                    <div class="progress-bar"><div class="progress-fill" style="width:1.4%"></div></div>
+                                </div>
+                                <div class="prob-item">
+                                    <div class="prob-label"><span>Kertas</span><span class="mono">0.9%</span></div>
+                                    <div class="progress-bar"><div class="progress-fill" style="width:0.9%"></div></div>
+                                </div>
+                                <div class="prob-item">
+                                    <div class="prob-label"><span>Kardus</span><span class="mono">0.6%</span></div>
+                                    <div class="progress-bar"><div class="progress-fill" style="width:0.6%"></div></div>
+                                </div>
+                                <div class="prob-item">
+                                    <div class="prob-label"><span>Logam</span><span class="mono">0.4%</span></div>
+                                    <div class="progress-bar"><div class="progress-fill" style="width:0.4%"></div></div>
+                                </div>
+                                <div class="prob-item">
+                                    <div class="prob-label"><span>Sampah Lainnya</span><span class="mono">0.3%</span></div>
+                                    <div class="progress-bar"><div class="progress-fill" style="width:0.3%"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <span class="info-icon"><span class="material-symbols-outlined" aria-hidden="true">recycling</span></span>
+                            <div>
+                                <h3 class="info-title">Rekomendasi Pengelolaan</h3>
+                                <p id="recommendation-text">Bilas botol, remukkan untuk menghemat ruang, dan masukkan ke tempat sampah daur ulang warna kuning.</p>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ============ VIEW 2: PERFORMA ============ -->
+            <section id="view-performa" class="view-section">
+                <header class="page-header">
+                    <div class="page-header-row">
+                        <h1 class="page-title">Evaluasi &amp; Performa Model</h1>
+                        <span class="pill-badge"><span class="material-symbols-outlined" aria-hidden="true">memory</span> Sistem Klasifikasi Sampah Cerdas</span>
+                    </div>
+                    <p class="page-subtitle">Ringkasan metrik akurasi, matriks konfusi, dan latensi inferensi arsitektur MobileNetV2 pada 379 citra uji di enam kategori sampah.</p>
+                </header>
+
+                <section class="metrics-grid" aria-label="Metrik Utama Model">
+                    <article class="card metric-card">
+                        <div class="metric-header"><span>Akurasi Uji</span><span class="material-symbols-outlined" aria-hidden="true">verified</span></div>
+                        <div>
+                            <div class="metric-value text-primary">85.5%</div>
+                            <div class="metric-sub">324 / 379 prediksi tepat</div>
+                        </div>
+                    </article>
+                    <article class="card metric-card">
+                        <div class="metric-header"><span>Macro F1-Score</span><span class="material-symbols-outlined" aria-hidden="true">query_stats</span></div>
+                        <div>
+                            <div class="metric-value">82.7%</div>
+                            <div class="metric-sub">Rata-rata F1 di 6 kelas</div>
+                        </div>
+                    </article>
+                    <article class="card metric-card">
+                        <div class="metric-header"><span>Rata-rata Latensi</span><span class="material-symbols-outlined" aria-hidden="true">speed</span></div>
+                        <div>
+                            <div class="metric-value">206 ms</div>
+                            <div class="metric-sub">Inferensi CPU (rata-rata)</div>
+                        </div>
+                    </article>
+                    <article class="card metric-card">
+                        <div class="metric-header"><span>Bobot Model</span><span class="material-symbols-outlined" aria-hidden="true">layers</span></div>
+                        <div>
+                            <div class="metric-value">25.7 MB</div>
+                            <div class="metric-sub">MobileNetV2 · 224x224 px</div>
+                        </div>
+                    </article>
+                </section>
+
+                <div class="grid-7-5">
+                    <article class="card">
+                        <header class="card-header">
+                            <div>
+                                <h2 class="card-title">Matriks Konfusi (Dataset Uji)</h2>
+                                <p class="card-desc">Perbandingan label aktual (baris) terhadap prediksi model (kolom)</p>
+                            </div>
+                            <span class="tag-mono tag-emerald">n = 379</span>
+                        </header>
+                        <div class="table-scroll">
+                            <table class="matrix-table"><thead><tr><th scope="col" class="text-left muted">Aktual \ Prediksi</th><th scope="col">Kardus</th><th scope="col">Kaca</th><th scope="col">Logam</th><th scope="col">Kertas</th><th scope="col">Plastik</th><th scope="col">Sampah Lainnya</th></tr></thead><tbody><tr><th scope="row">Kardus</th><td><div class="cell cell-correct">49</div></td><td><div class="cell">0</div></td><td><div class="cell">1</div></td><td><div class="cell">8</div></td><td><div class="cell">1</div></td><td><div class="cell">2</div></td></tr><tr><th scope="row">Kaca</th><td><div class="cell">0</div></td><td><div class="cell cell-correct">62</div></td><td><div class="cell">4</div></td><td><div class="cell">2</div></td><td><div class="cell">7</div></td><td><div class="cell">0</div></td></tr><tr><th scope="row">Logam</th><td><div class="cell">0</div></td><td><div class="cell">3</div></td><td><div class="cell cell-correct">56</div></td><td><div class="cell">1</div></td><td><div class="cell">2</div></td><td><div class="cell">0</div></td></tr><tr><th scope="row">Kertas</th><td><div class="cell">3</div></td><td><div class="cell">0</div></td><td><div class="cell">0</div></td><td><div class="cell cell-correct">80</div></td><td><div class="cell">3</div></td><td><div class="cell">3</div></td></tr><tr><th scope="row">Plastik</th><td><div class="cell">0</div></td><td><div class="cell">3</div></td><td><div class="cell">3</div></td><td><div class="cell">0</div></td><td><div class="cell cell-correct">65</div></td><td><div class="cell">1</div></td></tr><tr><th scope="row">Sampah Lainnya</th><td><div class="cell">2</div></td><td><div class="cell">0</div></td><td><div class="cell">1</div></td><td><div class="cell">4</div></td><td><div class="cell">1</div></td><td><div class="cell cell-correct">12</div></td></tr></tbody></table>
+                        </div>
+                    </article>
+
+                    <article class="card card-spread">
+                        <header>
+                            <h2 class="card-title">Akurasi per Kategori</h2>
+                            <p class="card-desc">Recall (bar), presisi, dan F1-score per kelas</p>
+                        </header>
+                        <div class="class-list">
+                            <div class="class-item">
+                                <div class="class-head"><span>Kardus</span><span class="mono text-primary">80.3%</span></div>
+                                <div class="progress-bar"><div class="progress-fill" style="width:80.3%"></div></div>
+                                <div class="class-metrics mono"><span>P: 0.91</span><span>R: 0.80</span><span>F1: 0.85</span></div>
+                            </div>
+                            <div class="class-item">
+                                <div class="class-head"><span>Kaca</span><span class="mono text-primary">82.7%</span></div>
+                                <div class="progress-bar"><div class="progress-fill" style="width:82.7%"></div></div>
+                                <div class="class-metrics mono"><span>P: 0.91</span><span>R: 0.83</span><span>F1: 0.87</span></div>
+                            </div>
+                            <div class="class-item">
+                                <div class="class-head"><span>Logam</span><span class="mono text-primary">90.3%</span></div>
+                                <div class="progress-bar"><div class="progress-fill" style="width:90.3%"></div></div>
+                                <div class="class-metrics mono"><span>P: 0.86</span><span>R: 0.90</span><span>F1: 0.88</span></div>
+                            </div>
+                            <div class="class-item">
+                                <div class="class-head"><span>Kertas</span><span class="mono text-primary">89.9%</span></div>
+                                <div class="progress-bar"><div class="progress-fill" style="width:89.9%"></div></div>
+                                <div class="class-metrics mono"><span>P: 0.84</span><span>R: 0.90</span><span>F1: 0.87</span></div>
+                            </div>
+                            <div class="class-item">
+                                <div class="class-head"><span>Plastik</span><span class="mono text-primary">90.3%</span></div>
+                                <div class="progress-bar"><div class="progress-fill" style="width:90.3%"></div></div>
+                                <div class="class-metrics mono"><span>P: 0.82</span><span>R: 0.90</span><span>F1: 0.86</span></div>
+                            </div>
+                            <div class="class-item">
+                                <div class="class-head"><span>Sampah Lainnya</span><span class="mono text-primary">60.0%</span></div>
+                                <div class="progress-bar"><div class="progress-fill" style="width:60.0%"></div></div>
+                                <div class="class-metrics mono"><span>P: 0.67</span><span>R: 0.60</span><span>F1: 0.63</span></div>
+                            </div>
+                            </div>
+                    </article>
+                </div>
+
+                <div class="grid-8-4">
+                    <article class="card">
+                        <header class="card-header card-header-wrap">
+                            <div>
+                                <h2 class="card-title">Kurva Akurasi Pelatihan &amp; Validasi</h2>
+                                <p class="card-desc">Stage 1 (feature extraction, 15 epoch) + Stage 2 (fine-tuning, 10 epoch)</p>
+                            </div>
+                            <div class="legend">
+                                <span class="legend-item"><span class="dot dot-dark"></span> Training (89.7%)</span>
+                                <span class="legend-item muted"><span class="dot dot-emerald"></span> Validasi (85.2%)</span>
+                            </div>
+                        </header>
+                        <div class="chart-container">
+                            <svg viewBox="0 0 680 180" class="chart-svg" role="img" aria-label="Grafik akurasi pelatihan dan validasi MobileNetV2 selama 25 epoch">
+                                <line x1="48" y1="20" x2="660" y2="20" stroke="#E2E8F0" stroke-width="1"/>
+                                <text x="38" y="24" text-anchor="end" fill="#5B697E" font-size="11" font-family="Spline Sans Mono, monospace">100%</text>
+                                <line x1="48" y1="44" x2="660" y2="44" stroke="#E2E8F0" stroke-width="1"/>
+                                <text x="38" y="48" text-anchor="end" fill="#5B697E" font-size="11" font-family="Spline Sans Mono, monospace">90%</text>
+                                <line x1="48" y1="68" x2="660" y2="68" stroke="#E2E8F0" stroke-width="1"/>
+                                <text x="38" y="72" text-anchor="end" fill="#5B697E" font-size="11" font-family="Spline Sans Mono, monospace">80%</text>
+                                <line x1="48" y1="92" x2="660" y2="92" stroke="#E2E8F0" stroke-width="1"/>
+                                <text x="38" y="96" text-anchor="end" fill="#5B697E" font-size="11" font-family="Spline Sans Mono, monospace">70%</text>
+                                <line x1="48" y1="116" x2="660" y2="116" stroke="#E2E8F0" stroke-width="1"/>
+                                <text x="38" y="120" text-anchor="end" fill="#5B697E" font-size="11" font-family="Spline Sans Mono, monospace">60%</text>
+                                <text x="48" y="164" text-anchor="start" fill="#5B697E" font-size="11" font-family="Spline Sans Mono, monospace">Epoch 1</text>
+                                <text x="430" y="164" text-anchor="middle" fill="#B45309" font-size="11" font-family="Spline Sans Mono, monospace">Fine-tuning</text>
+                                <text x="660" y="164" text-anchor="end" fill="#5B697E" font-size="11" font-family="Spline Sans Mono, monospace">Epoch 25</text>
+                                <line x1="430.5" y1="20" x2="430.5" y2="146" stroke="#B45309" stroke-width="1" stroke-dasharray="4 4"/>
+                                <path d="M 48.0 81.6 L 73.5 75.9 L 99.0 68.9 L 124.5 69.5 L 150.0 70.2 L 175.5 62.5 L 201.0 62.5 L 226.5 61.9 L 252.0 60.6 L 277.5 58.7 L 303.0 56.2 L 328.5 63.2 L 354.0 58.7 L 379.5 58.1 L 405.0 60.6 L 430.5 58.1 L 456.0 54.3 L 481.5 56.8 L 507.0 55.6 L 532.5 53.7 L 558.0 56.2 L 583.5 55.6 L 609.0 56.2 L 634.5 56.2 L 660.0 55.6" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M 48.0 124.5 L 73.5 84.4 L 99.0 84.6 L 124.5 72.2 L 150.0 72.9 L 175.5 63.1 L 201.0 62.0 L 226.5 58.9 L 252.0 62.9 L 277.5 56.1 L 303.0 56.3 L 328.5 51.0 L 354.0 51.0 L 379.5 54.3 L 405.0 51.2 L 430.5 49.4 L 456.0 49.5 L 481.5 48.2 L 507.0 43.1 L 532.5 44.5 L 558.0 45.7 L 583.5 46.4 L 609.0 40.3 L 634.5 43.3 L 660.0 44.6" fill="none" stroke="#065F46" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="660" cy="55.6" r="4" fill="#10B981"/>
+                                <circle cx="660" cy="44.6" r="4" fill="#065F46"/>
+                            </svg>
+                        </div>
+                    </article>
+
+                    <article class="card card-tinted card-spread">
+                        <div class="info-head">
+                            <span class="info-icon"><span class="material-symbols-outlined" aria-hidden="true">tune</span></span>
+                            <div>
+                                <h2 class="info-title">Konfigurasi Pelatihan</h2>
+                                <p class="info-desc">Parameter transfer learning MobileNetV2</p>
+                            </div>
+                        </div>
+                        <dl class="config-list">
+                            <div><dt>Optimizer</dt><dd class="mono">Adam (1e-3 → 1e-5)</dd></div>
+                            <div><dt>Total Epoch</dt><dd class="mono">25 (15 + 10)</dd></div>
+                            <div><dt>Batch Size</dt><dd class="mono">32</dd></div>
+                            <div><dt>Regularisasi</dt><dd class="mono">Label smoothing 0.05</dd></div>
+                        </dl>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ============ VIEW 3: PANDUAN ============ -->
+            <section id="view-panduan" class="view-section">
+                <header class="page-header">
+                    <div class="page-header-row">
+                        <h1 class="page-title">Panduan Pemilahan Sampah</h1>
+                        <span class="pill-badge"><span class="material-symbols-outlined" aria-hidden="true">memory</span> Sistem Klasifikasi Sampah Cerdas</span>
+                    </div>
+                    <div class="page-header-row page-header-row-end">
+                        <p class="page-subtitle">Referensi praktis memilah empat kategori sampah utama beserta kode warna tempat sampah dan langkah persiapan sebelum didaur ulang.</p>
+                        <div class="filter-tabs" role="group" aria-label="Filter kategori sampah">
+                            <button type="button" class="tab active" data-filter="all">Semua (4)</button>
+                            <button type="button" class="tab" data-filter="anorganik">Anorganik</button>
+                            <button type="button" class="tab" data-filter="organik">Organik</button>
+                        </div>
+                    </div>
+                </header>
+
+                <section class="guide-grid" aria-label="Kategori Pemilahan Sampah">
+                    <article class="card guide-card" data-category="anorganik">
+                        <div class="guide-body">
+                            <div class="guide-header">
+                                <div>
+                                    <h2 class="card-title">Plastik (Anorganik)</h2>
+                                    <p class="card-desc">Botol PET, gelas plastik, wadah HDPE bersih</p>
+                                </div>
+                                <span class="badge badge-amber"><span class="material-symbols-outlined" aria-hidden="true">delete</span> Tong Kuning</span>
+                            </div>
+                            <img class="guide-image" src="/static/images/botol-plastik.jpg" alt="Contoh sampah plastik berupa botol PET bening">
+                            <div class="guide-lists">
+                                <div class="guide-list-item">
+                                    <span class="guide-list-label ok">Boleh Masuk</span>
+                                    <p>Botol minum, jeriken, tutup botol, kemasan plastik kering.</p>
+                                </div>
+                                <div class="guide-list-item">
+                                    <span class="guide-list-label no">Hindari</span>
+                                    <p>Plastik berminyak, styrofoam kotor, kemasan multilayer.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="guide-tip">
+                            <span class="material-symbols-outlined" aria-hidden="true">tips_and_updates</span>
+                            <p>Bilas botol hingga bersih, lepas label jika mudah, dan remukkan untuk menghemat ruang tempat sampah.</p>
+                        </div>
+                    </article>
+
+                    <article class="card guide-card" data-category="anorganik">
+                        <div class="guide-body">
+                            <div class="guide-header">
+                                <div>
+                                    <h2 class="card-title">Kertas &amp; Kardus</h2>
+                                    <p class="card-desc">Kardus paket, koran, kertas HVS, karton kering</p>
+                                </div>
+                                <span class="badge badge-sky"><span class="material-symbols-outlined" aria-hidden="true">delete</span> Tong Biru</span>
+                            </div>
+                            <img class="guide-image" src="/static/images/kardus.jpg" alt="Contoh sampah kertas berupa kardus bekas terlipat">
+                            <div class="guide-lists">
+                                <div class="guide-list-item">
+                                    <span class="guide-list-label ok">Boleh Masuk</span>
+                                    <p>Kardus bergelombang, majalah, buku catatan, dus makanan kering.</p>
+                                </div>
+                                <div class="guide-list-item">
+                                    <span class="guide-list-label no">Hindari</span>
+                                    <p>Tisu bekas, kertas berlapis lilin, atau kardus pizza berminyak.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="guide-tip">
+                            <span class="material-symbols-outlined" aria-hidden="true">tips_and_updates</span>
+                            <p>Lipat kardus hingga pipih, lepas selotip plastik serta staples, dan pastikan tetap kering sebelum disetor.</p>
+                        </div>
+                    </article>
+
+                    <article class="card guide-card" data-category="anorganik">
+                        <div class="guide-body">
+                            <div class="guide-header">
+                                <div>
+                                    <h2 class="card-title">Logam &amp; Kaleng</h2>
+                                    <p class="card-desc">Kaleng minuman aluminium, kaleng makanan, tutup logam</p>
+                                </div>
+                                <span class="badge badge-amber"><span class="material-symbols-outlined" aria-hidden="true">delete</span> Tong Kuning</span>
+                            </div>
+                            <img class="guide-image" src="/static/images/kaleng.jpg" alt="Contoh sampah logam berupa kaleng minuman aluminium">
+                            <div class="guide-lists">
+                                <div class="guide-list-item">
+                                    <span class="guide-list-label ok">Boleh Masuk</span>
+                                    <p>Kaleng soda aluminium, kaleng sarden bersih, foil bersih.</p>
+                                </div>
+                                <div class="guide-list-item">
+                                    <span class="guide-list-label no">Hindari</span>
+                                    <p>Kaleng cat, aerosol bertekanan, atau baterai bekas (limbah B3).</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="guide-tip">
+                            <span class="material-symbols-outlined" aria-hidden="true">tips_and_updates</span>
+                            <p>Kosongkan dan bilas sisa minuman atau saus di dalam kaleng, lalu serahkan ke bank sampah atau tong daur ulang.</p>
+                        </div>
+                    </article>
+
+                    <article class="card guide-card" data-category="organik">
+                        <div class="guide-body">
+                            <div class="guide-header">
+                                <div>
+                                    <h2 class="card-title">Sisa Makanan (Organik)</h2>
+                                    <p class="card-desc">Kulit buah, potongan sayur, ampas kopi, daun kering</p>
+                                </div>
+                                <span class="badge badge-emerald"><span class="material-symbols-outlined" aria-hidden="true">compost</span> Tong Hijau</span>
+                            </div>
+                            <img class="guide-image" src="/static/images/sisa-makanan.jpg" alt="Contoh sampah organik berupa sisa buah dan sayuran">
+                            <div class="guide-lists">
+                                <div class="guide-list-item">
+                                    <span class="guide-list-label ok">Boleh Masuk</span>
+                                    <p>Sisa sayur, kulit buah, cangkang telur, ampas teh dan kopi.</p>
+                                </div>
+                                <div class="guide-list-item">
+                                    <span class="guide-list-label no">Hindari</span>
+                                    <p>Kantong plastik pembungkus, tusuk sate, atau minyak jelantah.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="guide-tip">
+                            <span class="material-symbols-outlined" aria-hidden="true">tips_and_updates</span>
+                            <p>Pisahkan dari kemasan plastik, tiriskan kuah berlebih, lalu masukkan ke komposter atau tong organik hijau.</p>
+                        </div>
+                    </article>
+                </section>
+
+                <article class="banner-3b">
+                    <div class="banner-content">
+                        <span class="info-icon info-icon-lg"><span class="material-symbols-outlined" aria-hidden="true">recycling</span></span>
+                        <div>
+                            <h2 class="info-title">Prinsip 3B Sebelum Membuang</h2>
+                            <p>Bersihkan sisa makanan, keringkan wadah anorganik, dan pipihkan kemasan agar proses daur ulang lebih efisien dan bernilai tinggi.</p>
+                        </div>
+                    </div>
+                    <a href="#klasifikasi" class="btn btn-primary" onclick="switchView('klasifikasi'); return false;">
+                        <span class="material-symbols-outlined" aria-hidden="true">center_focus_strong</span> Coba Klasifikasi Sekarang
+                    </a>
+                </article>
+            </section>
+
+            <footer class="app-footer">
+                <span>© 2026 RanVision AI · Sistem Klasifikasi Sampah Cerdas</span>
+                <span class="mono">MobileNetV2</span>
+            </footer>
+
+        </main>
+    </div>
+
+    <!-- Modal pratinjau gambar -->
+    <div class="camera-modal" id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="pv-title" hidden>
+        <div class="pv-dialog">
+            <button type="button" class="pv-close" id="pv-close" aria-label="Tutup pratinjau"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+            <h2 class="pv-title" id="pv-title">Pratinjau Gambar</h2>
+
+            <div class="pv-stage"><img id="pv-image" alt="Pratinjau gambar yang akan dianalisis"></div>
+
+            <div class="pv-file">
+                <img class="pv-thumb" id="pv-thumb" alt="">
+                <div class="pv-file-info">
+                    <span class="pv-file-name" id="pv-name">gambar.jpg</span>
+                    <span class="pv-file-size mono" id="pv-size">0 KB</span>
+                </div>
+                <button type="button" class="pv-trash" id="pv-trash" aria-label="Hapus gambar">
+                    <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                </button>
+            </div>
+
+            <div class="pv-actions">
+                <div class="pv-change-wrap" id="pv-change-wrap">
+                    <button type="button" class="btn btn-secondary btn-pill w-full" id="pv-change" aria-haspopup="menu" aria-expanded="false" aria-controls="pv-menu">
+                        <span class="material-symbols-outlined" aria-hidden="true">published_with_changes</span> Ganti Gambar
+                    </button>
+                    <div class="detect-menu menu-up" id="pv-menu" role="menu" hidden>
+                        <button type="button" class="detect-option" role="menuitem" id="pv-opt-camera">
+                            <span class="detect-option-icon"><span class="material-symbols-outlined" aria-hidden="true">photo_camera</span></span>
+                            <span><span class="detect-option-title">Ambil Foto</span><span class="detect-option-desc">Gunakan kamera perangkat</span></span>
+                        </button>
+                        <button type="button" class="detect-option" role="menuitem" id="pv-opt-gallery">
+                            <span class="detect-option-icon"><span class="material-symbols-outlined" aria-hidden="true">photo_library</span></span>
+                            <span><span class="detect-option-title">Pilih Foto</span><span class="detect-option-desc">JPG atau PNG dari perangkat</span></span>
+                        </button>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary btn-pill" id="pv-analyze">
+                    <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span> Analisis
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal kamera -->
+    <div class="camera-modal" id="camera-modal" role="dialog" aria-modal="true" aria-label="Ambil gambar" hidden>
+        <div class="camera-dialog">
+            <div class="camera-dialog-head">
+                <h2 class="card-title">Ambil Gambar</h2>
+                <button type="button" class="toggle-btn" id="camera-close" aria-label="Tutup kamera"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+            </div>
+            <div class="camera-stage">
+                <video id="camera-video" playsinline muted autoplay></video>
+                <p class="camera-error" id="camera-error" hidden></p>
+            </div>
+            <canvas id="camera-canvas" hidden></canvas>
+            <button type="button" class="btn btn-primary w-full" id="camera-shoot">
+                <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span> Ambil Foto
+            </button>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

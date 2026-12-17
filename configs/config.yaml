@@ -1,0 +1,59 @@
+# =============================================================================
+# RanVision AI - Konfigurasi Terpusat (Single Source of Truth)
+# Dipakai bersama oleh notebook Google Colab dan aplikasi web Flask.
+# Semua path bersifat RELATIF terhadap root proyek.
+# =============================================================================
+
+# --- Reproducibility ---------------------------------------------------------
+seed: 42
+
+# --- Citra & Pelatihan -------------------------------------------------------
+img_size: [224, 224]        # (tinggi, lebar) input model
+batch_size: 32
+
+# --- Pembagian Data (Stratified) --------------------------------------------
+split_ratio:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+# --- Dataset Kaggle ----------------------------------------------------------
+# Opsi A (default): 6 kelas (TrashNet derivative)
+kaggle_dataset: "asdasdasasdas/garbage-classification"
+# Opsi B: 12 kelas (lebih besar; wajib pakai class weights)
+# kaggle_dataset: "mostafaabla/garbage-classification"
+
+# Ekstensi citra yang diterima saat pembersihan data
+allowed_extensions: [".jpg", ".jpeg", ".png", ".webp"]
+
+# --- Inferensi ---------------------------------------------------------------
+# Jika max(probabilitas) < threshold -> tampilkan peringatan ketidakpastian.
+confidence_threshold: 0.60
+
+# --- Prapemrosesan -----------------------------------------------------------
+preprocessing:
+  # Jika true, normalisasi MobileNetV2 ([-1, 1]) dilakukan DI DALAM model,
+  # sehingga input ke model.predict() harus [0, 255] float32 (anti double-normalization).
+  normalization_inside_model: true
+  preserve_aspect: false          # false = direct resize; true = letterbox abu-abu
+  letterbox_color: [128, 128, 128]
+  clahe:
+    enabled: false
+    clip_limit: 2.0
+    tile_grid_size: [8, 8]
+
+# --- Path Direktori ----------------------------------------------------------
+paths:
+  data_raw: "data/raw"
+  data_processed: "data/processed"
+  dataset_summary: "data/processed/dataset_summary.json"
+  eda_assets: "models/eval_assets"      # grafik EDA untuk laporan KCB
+  models_dir: "models"
+  checkpoints_dir: "models/checkpoints"
+
+# --- Artefak Model Final (di-commit untuk deployment web) ----------
+model:
+  path: "models/mobilenetv2_waste_best.keras"
+  class_indices_path: "models/class_indices.json"
+  metrics_summary_path: "models/metrics_summary.json"
+  eval_assets_dir: "models/eval_assets"

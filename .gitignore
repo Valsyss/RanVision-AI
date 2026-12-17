@@ -1,0 +1,81 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Jupyter Notebook / Colab
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# Kaggle Credentials (JANGAN COMMIT API KEY!)
+kaggle.json
+.kaggle/
+
+# Datasets & Raw Media (terlalu besar untuk Git; .gitkeep dipertahankan agar struktur folder ada)
+data/raw/*
+data/processed/*
+data/interim/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+*.zip
+*.tar.gz
+*.rar
+
+# Model Artifacts
+# - Checkpoint training di-ignore (besar & sementara)
+# - Model final produksi untuk deployment web TETAP di-commit
+models/checkpoints/*
+!models/checkpoints/.gitkeep
+models/*.h5
+models/*.tflite
+models/*.keras
+models/*.weights.h5
+!models/mobilenetv2_waste_best.keras
+!models/class_indices.json
+!models/metrics_summary.json
+!models/eval_assets/
+!models/eval_assets/**
+!models/.gitkeep
+
+# Experiment Logs & Outputs
+logs/
+runs/
+mlruns/
+outputs/predictions/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Flask / secrets
+instance/
+*.log
